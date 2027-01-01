@@ -1,0 +1,70 @@
+import VerificationKernel.Kernel.Algebra.Extrema
+import VerificationKernel.Kernel.Algebra.FiniteChanges
+import VerificationKernel.Kernel.Algebra.LinearDynamics
+import VerificationKernel.Kernel.Numerics.ConvexEnclosures
+import VerificationKernel.Kernel.Numerics.NativeAlgebra
+import VerificationKernel.Kernel.Numerics.PolynomialKnot
+import VerificationKernel.Kernel.Semantics.Simulation
+import VerificationKernel.Mechanics.Core.Crystallization
+import VerificationKernel.Mechanics.Core.FutureClosure
+import VerificationKernel.Mechanics.Core.Grammar
+import VerificationKernel.Mechanics.Core.Paths
+import VerificationKernel.Mechanics.Core.TaggedDescent
+import VerificationKernel.Mechanics.Transport.CarrierChangingSpan
+import VerificationKernel.Mechanics.Transport.SupportBirthSeam
+import VerificationKernel.Mechanics.Transport.SpanCoherence
+import VerificationKernel.Mechanics.Transport.GraphDescent
+import VerificationKernel.Mechanics.Transport.RawGraphSquares
+import VerificationKernel.Mechanics.Transport.ReceiptGraph
+import VerificationKernel.Mechanics.Transport.WitnessProarrow
+import VerificationKernel.Mechanics.Descent.FiniteAtomPatching
+import VerificationKernel.Mechanics.Descent.FiniteBooleanFrameDescent
+import VerificationKernel.Mechanics.Descent.FiniteFlagDescent
+import VerificationKernel.Mechanics.Descent.FiniteStateInterchange
+import VerificationKernel.Mechanics.Descent.MarkedZeroExtension
+import VerificationKernel.Mechanics.Descent.FiniteCechLiteralEffectivity
+import VerificationKernel.Mechanics.Topology.BooleanGuardStone
+import VerificationKernel.Mechanics.Topology.DistributiveAvailability
+import VerificationKernel.Mechanics.Topology.SelectedRosterEnvelope
+import VerificationKernel.Mechanics.Topology.RosterEnvelopeRefinement
+import VerificationKernel.Mechanics.Topology.TotalOperationGraphCriterion
+import VerificationKernel.Mechanics.Topology.CompleteBoundedFutureLaw
+import VerificationKernel.Mechanics.Topology.OperationalCozeroFrame
+import VerificationKernel.Mechanics.Topology.OpenPartialFramePullback
+import VerificationKernel.Mechanics.Topology.OperationalFrameRestriction
+import VerificationKernel.Mechanics.Groupoid.ExtensionHomotopyFiber
+import VerificationKernel.Mechanics.Groupoid.FiniteGroupoidStatus
+import VerificationKernel.Mechanics.Groupoid.GroupoidRefinementPersistence
+import VerificationKernel.Mechanics.Groupoid.MarkedOrbitGauge
+import VerificationKernel.Mechanics.Obstruction.FixedAbelianBandRepresentativeChange
+import VerificationKernel.Mechanics.Obstruction.FixedAbelianBandResidualGauge
+import VerificationKernel.Mechanics.Indexed.BranchStageTower
+import VerificationKernel.Mechanics.Indexed.FiniteCechStageDescent
+import VerificationKernel.Mechanics.Comparison.FiniteProarrow
+import VerificationKernel.Mechanics.Comparison.RosterSaturation
+import VerificationKernel.Mechanics.Polynomial.FutureAlgebra
+import VerificationKernel.Mechanics.Polynomial.GrammarGrowth
+import VerificationKernel.Mechanics.Polynomial.SemialgebraicRealizedImage
+import VerificationKernel.Mechanics.Packet.Complete
+import VerificationKernel.Mechanics.Packet.CurrentOutput
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange
+import VerificationKernel.Mechanics.Packet.FixedCarrierComparison
+import VerificationKernel.Mechanics.Packet.CompletePacketEquivalence
+import VerificationKernel.Mechanics.Packet.CompletePacketPasting
+import VerificationKernel.Mechanics.Packet.CompletePacketRectangle
+import VerificationKernel.Mechanics.Packet.CompletePacketReflexivity
+import VerificationKernel.Mechanics.Indexed.FlatPacketField
+import VerificationKernel.Mechanics.Indexed.VaryingFlatPacketField
+import VerificationKernel.Mechanics.Indexed.VaryingFlatPacketFieldCoherence
+import VerificationKernel.Mechanics.Indexed.VaryingExactInterchange
+import VerificationKernel.Mechanics.Inverse.ResolverOrder
+import VerificationKernel.Mechanics.Inverse.FiniteFrontier
+
+/-!
+# ATLAS-MECHANICS
+
+Public umbrella for the kernel-accepted deterministic Forward Mechanics modules.
+
+This file contains imports only. Workflow status is recorded outside the Lean
+namespace and does not alter mathematical identity.
+-/

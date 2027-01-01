@@ -1,0 +1,26 @@
+import VerificationKernel.Kernel.Consumer.NativeRegion.RoundingImageCore
+import VerificationKernel.Kernel.Consumer.NativeRegion.RoundingImageProgram
+import VerificationKernel.Kernel.Consumer.NativeRegion.RoundingImageElemOps
+import VerificationKernel.Kernel.Consumer.NativeRegion.CoherentSpatialSupport
+import VerificationKernel.Kernel.Consumer.NativeRegion.NativeSwitchAtoms
+import VerificationKernel.Kernel.Consumer.NativeRegion.NativeSwitchGrid
+import VerificationKernel.Kernel.Consumer.NativeRegion.SourceSliceAtlas
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandCore
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandRectifierModes
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandMovingIdeal
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandReverseIdentity
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandChainPass
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandDepthForward
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandDepthRegion
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandWideSwitch
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandSetSelector
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandProductCore
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandProductEroded
+import VerificationKernel.Kernel.Consumer.NativeRegion.SoundBandFloorStatements
+
+/-!
+# Native Region Barrel
+
+Carry preparation, rounding images, native switch partitions, spatial guards,
+and sound-band chain laws on a common source region.
+-/

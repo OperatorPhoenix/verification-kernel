@@ -1,0 +1,14 @@
+include .gitattributes
+include LICENSE README.md REFERENCE.md CITATION.cff pyproject.toml MANIFEST.in
+include lakefile.toml lake-manifest.json lean-toolchain
+include public_theorem_index.json release_manifest.json symbol_redirects.json
+include VerificationKernel.lean
+recursive-include VerificationKernel *.lean
+recursive-include .github *.yml *.yaml *.py *.json *.txt
+recursive-include src *.py *.c *.h *.json *.html *.css *.js *.ico *.csv *.jsonl *.md *.txt
+recursive-include tests *.py *.json *.csv *.jsonl
+recursive-include demos *.py *.json *.csv *.jsonl
+recursive-include examples *.py *.json *.csv *.jsonl *.md
+recursive-include docs *
+recursive-include books *.md *.json
+global-exclude *.pyc __pycache__ .DS_Store

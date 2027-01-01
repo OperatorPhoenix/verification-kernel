@@ -1,0 +1,61 @@
+"""Constructed-member admission certificates, void taxonomy, and promotion pipeline."""
+from __future__ import annotations
+
+from . import pipeline, schema
+from .pipeline import (
+    A_C0_GRAMMAR_ID,
+    A_C0_GRAMMAR_PRIMITIVES,
+    A_C0_NON_PRIMITIVE_SECTIONS,
+    C0_CONTRACT_CLAUSES,
+    admit_constructed_member,
+    build_reachability_field,
+    derive_artifact_roster,
+    external_identity_pin,
+    promote_admission,
+)
+from .schema import (
+    ADMISSION_SCHEMA_VERSION,
+    ADMISSION_VOID_REASONS,
+    QUANTIFIER_DISPOSITIONS,
+    REFUSAL_PRECEDENCE,
+    RESIDUAL_SLOTS,
+    SUFFICIENCY_DOMAINS,
+    AdmissionCertificate,
+    AdmissionRefusal,
+    AdmissionVoid,
+    ClassContractSatisfaction,
+    CompleteStateEnumeration,
+    OperatorFamilyRecord,
+    TrajectoryReachabilityRecord,
+    is_admission_void,
+    validate_admission,
+)
+
+__all__ = [
+    "pipeline",
+    "schema",
+    "A_C0_GRAMMAR_ID",
+    "A_C0_GRAMMAR_PRIMITIVES",
+    "A_C0_NON_PRIMITIVE_SECTIONS",
+    "C0_CONTRACT_CLAUSES",
+    "external_identity_pin",
+    "derive_artifact_roster",
+    "build_reachability_field",
+    "admit_constructed_member",
+    "promote_admission",
+    "ADMISSION_SCHEMA_VERSION",
+    "ADMISSION_VOID_REASONS",
+    "REFUSAL_PRECEDENCE",
+    "QUANTIFIER_DISPOSITIONS",
+    "SUFFICIENCY_DOMAINS",
+    "RESIDUAL_SLOTS",
+    "AdmissionVoid",
+    "is_admission_void",
+    "OperatorFamilyRecord",
+    "CompleteStateEnumeration",
+    "ClassContractSatisfaction",
+    "TrajectoryReachabilityRecord",
+    "AdmissionCertificate",
+    "AdmissionRefusal",
+    "validate_admission",
+]

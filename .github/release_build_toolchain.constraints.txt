@@ -1,0 +1,11 @@
+# Open Research Library — Build-Only Constraints (Pass-5B)
+# STRICTLY the 8 Python 3.10-3.13 compatible build packages ONLY (zero >=3.11 Twine transitive deps!).
+# Safe as global PIP_CONSTRAINT across Python 3.10, 3.11, 3.12, and 3.13.
+pip==25.3
+setuptools==80.9.0
+wheel==0.48.0
+build==1.6.1
+pyproject-hooks==1.3.3
+packaging==26.4
+colorama==0.4.6
+tomli==2.2.1

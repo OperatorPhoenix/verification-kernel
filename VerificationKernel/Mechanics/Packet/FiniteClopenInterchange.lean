@@ -1,0 +1,18 @@
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.Endpoints
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.CompletionOverlay
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.FlagBridgesAndFrame
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.CandidateAndPatching
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.SuppliedExactCells
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.CanonicalEquivalences
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.DerivedIncidences
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.DerivedStateSquares
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.DerivedFlagSquares
+import VerificationKernel.Mechanics.Packet.FiniteClopenInterchange.ExactInterchangeCapstone
+
+/-!
+# Finite-clopen complete-packet interchange (umbrella barrel)
+
+Re-exports the modular finite-clopen complete-packet interchange stack so all
+downstream modules importing `VerificationKernel.Mechanics.Packet.FiniteClopenInterchange`
+keep compiling unchanged.
+-/

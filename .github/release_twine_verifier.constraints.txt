@@ -1,0 +1,35 @@
+# Open Research Library — Dedicated Python-3.12 Twine 7.0.0 Verifier Constraints (Pass-5B)
+# Complete 32-package cross-OS transitive closure for ubuntu-24.04 (Linux), macos-latest (Darwin), and windows-latest (Win32).
+# Used EXCLUSIVELY when provisioning .twine_venv under Python >=3.11 (Python 3.12 on CI/release jobs).
+twine==7.0.0
+Pygments==2.21.1
+SecretStorage==3.5.0
+backports.tarfile==1.2.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+docutils==0.23.2
+id==1.6.1
+idna==3.22
+importlib-metadata==10.2.0
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+jeepney==0.9.0
+keyring==25.7.0
+lazy-importer==0.1.0
+markdown-it-py==4.4.0
+mdurl==0.1.2
+more-itertools==11.2.1
+nh3==0.3.8
+packaging==26.4
+pycparser==3.12
+pywin32-ctypes==0.2.3
+readme-renderer==46.0
+requests==2.34.2
+requests-toolbelt==1.0.0
+rfc3986==2.0.0
+rich==15.0.0
+urllib3==2.8.1
+zipp==4.1.2

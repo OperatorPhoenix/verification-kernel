@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: If you use this software, formal proof library, or research manuscript collection, please cite
+  it using the metadata below (released under MITNC-1.1).
+type: software
+title: 'Verification Kernel (verification-kernel): Fail-Closed Exact Rational Certificates, Operation-Grain
+  Floors, and Interval Enclosures'
+version: 0.1.6
+date-released: '2027-01-01'
+authors:
+- family-names: Phoenix
+  alias: OperatorPhoenix
+  website: https://github.com/OperatorPhoenix
+repository-code: https://github.com/OperatorPhoenix/verification-kernel
+url: https://github.com/OperatorPhoenix/open-library
+license-url: https://github.com/OperatorPhoenix/verification-kernel/blob/main/LICENSE
+abstract: Independent Mathlib-only Lean 4 verification root and zero-PyTorch Python certificate kernel
+  enforcing immutable dyadic/rational evidence admission, operation-grain precision floors, compositional
+  interval propagation, and fail-closed refusal on NaN, raw float, or under-specified inputs.
+keywords:
+- verification-kernel
+- formal-verification
+- exact-rational-arithmetic
+- interval-analysis
+- certificates
+- lean4
+references:
+- type: report
+  title: 'P05A: Fail-Closed Exact Numerical Verification'
+  authors:
+  - family-names: Phoenix
+    alias: OperatorPhoenix
+    website: https://github.com/OperatorPhoenix
+  year: 2027
+  url: https://github.com/OperatorPhoenix/open-library/blob/main/papers/specialized/P05A_exact_numerical_verification.md

@@ -1,0 +1,184 @@
+name: verification-kernel — Cross-Platform CI Matrix
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      dependency_source:
+        description: "First-party upstream resolution mode (git-pinned | wheelhouse | testpypi | pypi)"
+        required: false
+        default: "git-pinned"
+        type: choice
+        options:
+          - git-pinned
+          - wheelhouse
+          - testpypi
+          - pypi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-matrix-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  SOURCE_DATE_EPOCH: "1798761600"
+  PIP_CONSTRAINT: ".github/release_build_toolchain.constraints.txt"
+  LEAN_NUM_THREADS: "4"
+
+jobs:
+  release-metadata-and-twine-verify:
+    name: Authoritative Build Verification & Twine Check (ubuntu-24.04, Python 3.12)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up authoritative Python 3.12 (standard zlib 1.3.1)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Provision hash-locked build toolchain (.build_venv) and dedicated Python 3.12 twine verifier (.twine_venv)
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/provision_release_build_toolchain.py --repo-root . --build-venv .build_venv --twine-venv .twine_venv --require-authoritative-archive-env --require-ci-twine-python
+
+      - name: Verify release metadata, build canonical wheel + sdist, verify 4-level continuity, and run twine check --strict
+        shell: bash
+        run: |
+          BUILD_PY=".build_venv/bin/python"
+          TWINE_PY=".twine_venv/bin/python"
+          PY_FLAGS="$("$BUILD_PY" -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --require-authoritative-archive-env --check-source
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --require-authoritative-archive-env --build-and-verify-dist --outdir dist_verify
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-approved-continuity --require-authoritative-archive-env --dist-dir dist_verify
+          "$TWINE_PY" -B -X utf8 -m twine check --strict dist_verify/*.whl dist_verify/*.tar.gz
+
+  python-matrix:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }} (${{ matrix.install-mode }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12"]
+        install-mode: [resolved, isolated-no-deps]
+        exclude:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.11"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Provision hash-locked build toolchain (.build_venv, --skip-twine)
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/provision_release_build_toolchain.py --repo-root . --build-venv .build_venv --skip-twine
+
+      - name: Audit source metadata, Python 3.10 AST hygiene, and build deterministic wheel + sdist (--no-isolation)
+        shell: bash
+        run: |
+          if [ -x ".build_venv/Scripts/python.exe" ]; then
+            BUILD_PY=".build_venv/Scripts/python.exe"
+          else
+            BUILD_PY=".build_venv/bin/python"
+          fi
+          PY_FLAGS="$("$BUILD_PY" -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --check-source
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --build-and-verify-dist --outdir dist_ci
+
+      - name: Create isolated venv and install verified closure with clean-runner provisioning (A2)
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python -m venv .ci_venv
+          if [ -x ".ci_venv/Scripts/python.exe" ]; then
+            VPY=".ci_venv/Scripts/python.exe"
+            BUILD_PY=".build_venv/Scripts/python.exe"
+          else
+            VPY=".ci_venv/bin/python"
+            BUILD_PY=".build_venv/bin/python"
+          fi
+          WHL_PATH="$(ls dist_ci/*.whl | head -n 1)"
+          DEP_MODE="${{ inputs.dependency_source || 'git-pinned' }}"
+          EXTRA_ARGS=""
+          if [ "${{ matrix.install-mode }}" = "isolated-no-deps" ]; then
+            EXTRA_ARGS="--isolated-no-deps"
+          fi
+          if [ -n "${WHEELHOUSE_DIR:-}" ]; then
+            python ${PY_FLAGS} .github/scripts/resolve_candidate_deps.py --mode wheelhouse ${EXTRA_ARGS} --wheelhouse "${WHEELHOUSE_DIR}" --target-wheel "${WHL_PATH}" --python "$VPY" --build-python "$BUILD_PY" --config .github/release_upstreams.json
+          else
+            python ${PY_FLAGS} .github/scripts/resolve_candidate_deps.py --mode "${DEP_MODE}" ${EXTRA_ARGS} --target-wheel "${WHL_PATH}" --python "$VPY" --build-python "$BUILD_PY" --config .github/release_upstreams.json
+          fi
+
+      - name: Run outside-checkout smoke, poison collision guards, CLI check, and unit tests
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          if [ -x ".ci_venv/Scripts/python.exe" ]; then
+            VPY=".ci_venv/Scripts/python.exe"
+          else
+            VPY=".ci_venv/bin/python"
+          fi
+          python ${PY_FLAGS} .github/scripts/run_smoke_and_tests.py --python "$VPY" --config .github/release_upstreams.json --tests-dir tests --dist-dir dist_ci --repo-root .
+
+  lean-formal-verification:
+    name: Lean 4 Formal Build (VerificationKernel --wfail) on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify pure-remote lakefile.toml, lake-manifest.json, and public_theorem_index.json
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/verify_lake_and_pti.py --repo-root .
+
+      - name: Install elan and pinned Lean 4 toolchain
+        shell: bash
+        run: |
+          TOOLCHAIN="$(tr -d '\r\n' < lean-toolchain)"
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "${TOOLCHAIN}"
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+
+      - name: Cache Mathlib and Lake build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lake-${{ runner.os }}-
+
+      - name: Fetch Mathlib olean cache and run lake build VerificationKernel --wfail
+        shell: bash
+        run: |
+          lake exe cache get || true
+          lake build VerificationKernel --wfail

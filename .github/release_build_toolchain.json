@@ -1,0 +1,142 @@
+{
+  "build_backend": "setuptools.build_meta",
+  "build_packages": [
+    {
+      "dist_name": "pip",
+      "marker": "",
+      "req_name": "pip",
+      "requires_python": ">=3.9",
+      "sha256": "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd",
+      "version": "25.3",
+      "wheel": "pip-25.3-py3-none-any.whl"
+    },
+    {
+      "dist_name": "setuptools",
+      "marker": "",
+      "req_name": "setuptools",
+      "requires_python": ">=3.9",
+      "sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922",
+      "version": "80.9.0",
+      "wheel": "setuptools-80.9.0-py3-none-any.whl"
+    },
+    {
+      "dist_name": "wheel",
+      "marker": "",
+      "req_name": "wheel",
+      "requires_python": ">=3.9",
+      "sha256": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
+      "version": "0.48.0",
+      "wheel": "wheel-0.48.0-py3-none-any.whl"
+    },
+    {
+      "dist_name": "build",
+      "marker": "",
+      "req_name": "build",
+      "requires_python": ">=3.9",
+      "sha256": "ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7",
+      "version": "1.6.1",
+      "wheel": "build-1.6.1-py3-none-any.whl"
+    },
+    {
+      "dist_name": "pyproject-hooks",
+      "marker": "",
+      "req_name": "pyproject-hooks",
+      "requires_python": ">=3.8",
+      "sha256": "5fc53fdac9f7bd63fbcdc868fb5f90b4784d78a53a3d3388cd738b807441a20b",
+      "version": "1.3.3",
+      "wheel": "pyproject_hooks-1.3.3-py3-none-any.whl"
+    },
+    {
+      "dist_name": "packaging",
+      "marker": "",
+      "req_name": "packaging",
+      "requires_python": ">=3.8",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "version": "26.4",
+      "wheel": "packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "dist_name": "colorama",
+      "marker": "os_name == \"nt\"",
+      "req_name": "colorama",
+      "requires_python": ">=2.7",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "version": "0.4.6",
+      "wheel": "colorama-0.4.6-py2.py3-none-any.whl"
+    },
+    {
+      "dist_name": "tomli",
+      "marker": "python_version < \"3.11\"",
+      "req_name": "tomli",
+      "requires_python": ">=3.8",
+      "sha256": "cb55c73c5f4408779d0cf3eef9f762b9c9f147a77de7b258bef0a5628adc85cc",
+      "version": "2.2.1",
+      "wheel": "tomli-2.2.1-py3-none-any.whl"
+    }
+  ],
+  "build_system_requires": [
+    "setuptools==80.9.0",
+    "wheel==0.48.0"
+  ],
+  "ci_python_version": "3.12",
+  "ci_runner_os": "ubuntu-24.04",
+  "constraints_path": ".github/release_build_toolchain.constraints.txt",
+  "constraints_sha256": "e7b4c64287d717a4e0edd95cfa9049ecad635dbf269de5838b1f219703355aa0",
+  "disallowed_zlib_substrings_for_archive_identity": [
+    "zlib-ng"
+  ],
+  "expected_wheel_generator": "setuptools (80.9.0)",
+  "local_verified_python_versions": [
+    "3.11.9",
+    "3.13.5"
+  ],
+  "lockfile_path": ".github/release_build_toolchain.lock.txt",
+  "lockfile_sha256": "82639f1cb67b97d80bba2eb447c70f12756f378a4d5e603a7e21e3647f3ec274",
+  "required_zlib_version_prefix": "1.3.1",
+  "runtime_matrix_skip_twine": true,
+  "schema_version": "open-library-release-build-toolchain/v2",
+  "source_date_epoch": 1798761600,
+  "twine_constraints_path": ".github/release_twine_verifier.constraints.txt",
+  "twine_constraints_sha256": "e2903a88c439790d2fb2a92deba0d188d0019e06891b3c00664aa3e514eb515a",
+  "twine_verification_python_version": "3.12",
+  "twine_verifier": {
+    "dist_name": "twine",
+    "sha256": "b854164df26db268af05f49aa5c0344b10e27a494343ff05b1e0bad3b135f5a7",
+    "version": "7.0.0",
+    "wheel": "twine-7.0.0-py3-none-any.whl"
+  },
+  "twine_verifier_constraints": {
+    "Pygments": "2.21.1",
+    "SecretStorage": "3.5.0",
+    "backports.tarfile": "1.2.0",
+    "certifi": "2026.11.20",
+    "cffi": "2.1.1",
+    "charset-normalizer": "3.5.3",
+    "cryptography": "51.0.1",
+    "docutils": "0.23.2",
+    "id": "1.6.1",
+    "idna": "3.22",
+    "importlib-metadata": "10.2.0",
+    "jaraco.classes": "3.4.0",
+    "jaraco.context": "6.1.2",
+    "jaraco.functools": "4.6.0",
+    "jeepney": "0.9.0",
+    "keyring": "25.7.0",
+    "lazy-importer": "0.1.0",
+    "markdown-it-py": "4.4.0",
+    "mdurl": "0.1.2",
+    "more-itertools": "11.2.1",
+    "nh3": "0.3.8",
+    "packaging": "26.4",
+    "pycparser": "3.12",
+    "pywin32-ctypes": "0.2.3",
+    "readme-renderer": "46.0",
+    "requests": "2.34.2",
+    "requests-toolbelt": "1.0.0",
+    "rfc3986": "2.0.0",
+    "rich": "15.0.0",
+    "twine": "7.0.0",
+    "urllib3": "2.8.1",
+    "zipp": "4.1.2"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "all_first_party_dists": [
+    "algebraic-inference",
+    "arche-dynamics",
+    "atlas-whitebox",
+    "economic-networks",
+    "exact-numerics",
+    "formal-mathematics",
+    "genesis-dynamics",
+    "physis-dynamics",
+    "physis-lab",
+    "physis-worlds",
+    "relic-lenses",
+    "sequence-optim",
+    "theia-algorithms",
+    "theia-biophysics",
+    "theia-communities",
+    "theia-dynamics",
+    "theia-silicon",
+    "theia-swarms",
+    "verification-kernel"
+  ],
+  "cli_script": "verification-kernel",
+  "dist_name": "verification-kernel",
+  "first_party_upstreams": [],
+  "forbidden_collision_dists": [
+    "theia",
+    "physis",
+    "genesis"
+  ],
+  "forbidden_top_level_dirs": [
+    "theia",
+    "physis",
+    "genesis"
+  ],
+  "github_org": "OperatorPhoenix",
+  "has_lean": true,
+  "has_release_manifest": true,
+  "layer": 0,
+  "lean_root": "VerificationKernel",
+  "license_spdx": "LicenseRef-MITNC-1.1",
+  "py_pkg": "verification_kernel",
+  "release_date": "2027-01-01",
+  "repo": "verification-kernel",
+  "repository_url": "https://github.com/OperatorPhoenix/verification-kernel",
+  "required_wheel_assets": [],
+  "schema_version": "open-library-release-upstreams/v3",
+  "smoke_cli_args": [
+    "--help"
+  ],
+  "smoke_module": null,
+  "source_date_epoch": 1798761600,
+  "tier": "core",
+  "trusted_third_party_dists": [
+    "numpy"
+  ],
+  "version": "0.1.6"
+}

@@ -1,0 +1,300 @@
+name: verification-kernel — Protected Release Verification and Publication
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_target:
+        description: "dry-run (default, zero publication side effects) | testpypi | pypi (requires manual approval)"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - testpypi
+          - pypi
+      dependency_source:
+        description: "Controlled first-party upstream source (git-pinned | wheelhouse | testpypi | pypi)"
+        required: true
+        default: "git-pinned"
+        type: choice
+        options:
+          - git-pinned
+          - wheelhouse
+          - testpypi
+          - pypi
+      wheelhouse_artifact_dir:
+        description: "Optional path to verified candidate wheelhouse when dependency_source=wheelhouse"
+        required: false
+        default: ""
+        type: string
+      expected_wheel_sha256:
+        description: "Optional 64-hex wheel archive SHA-256 verified fail-closed before upload"
+        required: false
+        default: ""
+        type: string
+      expected_sdist_sha256:
+        description: "Optional 64-hex sdist archive SHA-256 verified fail-closed before upload"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  SOURCE_DATE_EPOCH: "1798761600"
+  PIP_CONSTRAINT: ".github/release_build_toolchain.constraints.txt"
+  LEAN_NUM_THREADS: "4"
+
+jobs:
+  build-and-audit-artifacts:
+    name: Build deterministic wheel + sdist once under hash-locked toolchain, verify 4-level continuity & twine check
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      dist_name: ${{ steps.meta.outputs.dist_name }}
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v4
+
+      - name: Set up authoritative Python 3.12 (standard zlib 1.3.1)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Provision hash-locked build toolchain (.build_venv) and dedicated Python 3.12 twine verifier (.twine_venv)
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/provision_release_build_toolchain.py --repo-root . --build-venv .build_venv --twine-venv .twine_venv --require-authoritative-archive-env --require-ci-twine-python
+
+      - name: Verify release metadata, toolchain lock, LICENSE, CITATION.cff, approved payload manifest, and Python 3.10 AST
+        id: meta
+        shell: bash
+        run: |
+          BUILD_PY=".build_venv/bin/python"
+          PY_FLAGS="$("$BUILD_PY" -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --require-authoritative-archive-env --check-source
+
+      - name: Build deterministic canonical wheel + sdist (--no-isolation), verify double-build & sdist->wheel parity, run twine check --strict
+        shell: bash
+        run: |
+          BUILD_PY=".build_venv/bin/python"
+          TWINE_PY=".twine_venv/bin/python"
+          PY_FLAGS="$("$BUILD_PY" -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          "$BUILD_PY" ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-build-toolchain --require-authoritative-archive-env --build-and-verify-dist --outdir release_dist
+          "$TWINE_PY" -B -X utf8 -m twine check --strict release_dist/*.whl release_dist/*.tar.gz
+          cat release_dist/SHA256SUMS.txt
+          cat release_dist/ARTIFACT_APPROVAL_MANIFEST.json
+
+      - name: Upload verified release artifacts (build-once immutable bundle)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dist-${{ steps.meta.outputs.dist_name }}-${{ steps.meta.outputs.version }}
+          path: release_dist/
+          if-no-files-found: error
+
+  cross-os-wheel-smoke:
+    name: Clean External Wheel Smoke on ${{ matrix.os }} (Python ${{ matrix.python-version }})
+    needs: [build-and-audit-artifacts]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.11"
+    steps:
+      - name: Checkout repository tests and helper scripts
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Download immutable release artifacts from Stage 1 (zero rebuilding)
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist-${{ needs.build-and-audit-artifacts.outputs.dist_name }}-${{ needs.build-and-audit-artifacts.outputs.version }}
+          path: release_dist/
+
+      - name: Provision hash-locked .build_venv (--skip-twine) for upstream git-pinned builds and install into isolated .smoke_venv
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/provision_release_build_toolchain.py --repo-root . --build-venv .build_venv --skip-twine
+          python -m venv .smoke_venv
+          if [ -x ".smoke_venv/Scripts/python.exe" ]; then
+            VPY=".smoke_venv/Scripts/python.exe"
+            BUILD_PY=".build_venv/Scripts/python.exe"
+          else
+            VPY=".smoke_venv/bin/python"
+            BUILD_PY=".build_venv/bin/python"
+          fi
+          WHL_PATH="$(ls release_dist/*.whl | head -n 1)"
+          WH_DIR="${{ inputs.wheelhouse_artifact_dir }}"
+          if [ -n "${WH_DIR}" ]; then
+            python ${PY_FLAGS} .github/scripts/resolve_candidate_deps.py --mode "${{ inputs.dependency_source }}" --wheelhouse "${WH_DIR}" --target-wheel "${WHL_PATH}" --python "$VPY" --build-python "$BUILD_PY" --config .github/release_upstreams.json
+          else
+            python ${PY_FLAGS} .github/scripts/resolve_candidate_deps.py --mode "${{ inputs.dependency_source }}" --target-wheel "${WHL_PATH}" --python "$VPY" --build-python "$BUILD_PY" --config .github/release_upstreams.json
+          fi
+
+      - name: Verify approved payload continuity, inject poison collision guards, and run outside-checkout tests and CLI smoke
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          if [ -x ".smoke_venv/Scripts/python.exe" ]; then
+            VPY=".smoke_venv/Scripts/python.exe"
+          else
+            VPY=".smoke_venv/bin/python"
+          fi
+          python ${PY_FLAGS} .github/scripts/run_smoke_and_tests.py --python "$VPY" --config .github/release_upstreams.json --tests-dir tests --dist-dir release_dist --repo-root .
+
+  lean-release-verify:
+    name: Lean 4 Release Verification (VerificationKernel --wfail)
+    needs: [build-and-audit-artifacts]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify pure-remote lakefile.toml, lake-manifest.json, and public_theorem_index.json
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/verify_lake_and_pti.py --repo-root .
+
+      - name: Install elan and pinned Lean 4 toolchain
+        shell: bash
+        run: |
+          TOOLCHAIN="$(tr -d '\r\n' < lean-toolchain)"
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "${TOOLCHAIN}"
+          echo "${HOME}/.elan/bin" >> "${GITHUB_PATH}"
+
+      - name: Cache Mathlib and Lake build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages
+            .lake/build
+          key: lake-release-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: |
+            lake-release-${{ runner.os }}-
+
+      - name: Fetch Mathlib olean cache and run lake build VerificationKernel --wfail
+        shell: bash
+        run: |
+          lake exe cache get || true
+          lake build VerificationKernel --wfail
+
+  dry-run-summary:
+    name: Dry-Run Verification Summary (Zero Publication Side Effects)
+    needs: [build-and-audit-artifacts, cross-os-wheel-smoke, lean-release-verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_target == 'dry-run'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout verification scripts and tracked approved payload manifest
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download immutable release artifacts from Stage 1
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist-${{ needs.build-and-audit-artifacts.outputs.dist_name }}-${{ needs.build-and-audit-artifacts.outputs.version }}
+          path: release_dist/
+
+      - name: Verify 4-level continuity on publishable bundle (zero upload)
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-approved-continuity --require-authoritative-archive-env --dist-dir release_dist --expected-wheel-sha256 "${{ inputs.expected_wheel_sha256 }}" --expected-sdist-sha256 "${{ inputs.expected_sdist_sha256 }}"
+          echo "DRY_RUN_COMPLETE: verification-kernel verified with zero publication side effects."
+
+  publish-testpypi:
+    name: Publish to TestPyPI (OIDC Trusted Publisher)
+    needs: [build-and-audit-artifacts, cross-os-wheel-smoke, lean-release-verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_target == 'testpypi'
+    runs-on: ubuntu-24.04
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/${{ needs.build-and-audit-artifacts.outputs.dist_name }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Checkout verification scripts and tracked approved payload manifest
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download immutable release artifacts from Stage 1
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist-${{ needs.build-and-audit-artifacts.outputs.dist_name }}-${{ needs.build-and-audit-artifacts.outputs.version }}
+          path: release_dist/
+
+      - name: Verify 4-level continuity and stage ONLY verified wheel + sdist into publish_stage
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-approved-continuity --require-authoritative-archive-env --dist-dir release_dist --expected-wheel-sha256 "${{ inputs.expected_wheel_sha256 }}" --expected-sdist-sha256 "${{ inputs.expected_sdist_sha256 }}" --stage-publish-dir publish_stage
+
+      - name: Publish verified artifact bundle to TestPyPI via OIDC
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: publish_stage/
+
+  publish-pypi:
+    name: Publish to PyPI (Protected Production Environment, OIDC Trusted Publisher)
+    needs: [build-and-audit-artifacts, cross-os-wheel-smoke, lean-release-verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_target == 'pypi'
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi-production
+      url: https://pypi.org/p/${{ needs.build-and-audit-artifacts.outputs.dist_name }}
+    permissions:
+      id-token: write
+    steps:
+      - name: Checkout verification scripts and tracked approved payload manifest
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download immutable release artifacts from Stage 1
+        uses: actions/download-artifact@v4
+        with:
+          name: release-dist-${{ needs.build-and-audit-artifacts.outputs.dist_name }}-${{ needs.build-and-audit-artifacts.outputs.version }}
+          path: release_dist/
+
+      - name: Verify 4-level continuity and stage ONLY verified wheel + sdist into publish_stage
+        shell: bash
+        run: |
+          PY_FLAGS="$(python -I -B -O -X utf8 .github/scripts/py_flags.py)"
+          python ${PY_FLAGS} .github/scripts/verify_release_metadata.py --repo-root . --verify-approved-continuity --require-authoritative-archive-env --dist-dir release_dist --expected-wheel-sha256 "${{ inputs.expected_wheel_sha256 }}" --expected-sdist-sha256 "${{ inputs.expected_sdist_sha256 }}" --stage-publish-dir publish_stage
+
+      - name: Publish verified artifact bundle to PyPI via OIDC
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: publish_stage/

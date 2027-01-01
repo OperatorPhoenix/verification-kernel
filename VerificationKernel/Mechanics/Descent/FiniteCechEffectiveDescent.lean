@@ -1,0 +1,14 @@
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.LowDegreeBase
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.ConcreteDescentGroupoid
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.GlobalRestriction
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.SelectedCoverLifts
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.OverlapCocycleTransport
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.UpstairsComparison
+import VerificationKernel.Mechanics.Descent.FiniteCechEffectiveDescent.ConstructiveGluing
+
+/-!
+# FiniteCechEffectiveDescent (barrel)
+
+Umbrella re-exporting all seven thematic stages of the strict common-base finite Čech descent
+effectivity equivalence so all downstream importers compile unchanged.
+-/

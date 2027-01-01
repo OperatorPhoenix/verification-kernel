@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verification-kernel"
+version = "0.1.6"
+description = "Exact Rational Certificates, Deciding-Set Algebra, Stage-Chain Semantics & Forward-Mechanics Verification Foundations"
+readme = "README.md"
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "Phoenix"}]
+dependencies = ["numpy>=1.24"]
+
+[project.scripts]
+verification-kernel = "verification_kernel.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OperatorPhoenix/verification-kernel"
+Repository = "https://github.com/OperatorPhoenix/verification-kernel"
+Issues = "https://github.com/OperatorPhoenix/verification-kernel/issues"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.c", "*.h", "*.json", "*.html", "*.css", "*.js", "*.ico", "*.csv", "*.jsonl", "*.md", "*.txt"]
